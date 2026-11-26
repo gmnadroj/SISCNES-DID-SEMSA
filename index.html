@@ -133,6 +133,7 @@
 
   /* ── LAYOUT PRINCIPAL ─────────────────────────────────────── */
   .main-wrap {
+    width: 100%;
     max-width: 900px;
     margin: 28px auto;
     padding: 0 16px 60px;
@@ -514,7 +515,7 @@
     display: grid;
     grid-template-columns: 1fr auto 1fr;   /* mantém o bloco central realmente centralizado */
     align-items: center; gap: 20px;
-    padding: 14px 28px;
+    padding: 14px clamp(28px, 4vw, 80px);
     border-bottom: 1px solid rgba(255,255,255,.14);
   }
   .header-top > .m-pref  { height: 38px; justify-self: start; }
@@ -685,7 +686,6 @@
   }
   #area-cadastro .btn-add-linha:hover { background: rgba(255,255,255,.2); }
   /* assinatura */
-  #area-cadastro #canvas-assinatura, #area-cadastro #canvas-assinatura-prof { background: #fff; }
   #area-cadastro .campo-erro > label { color: #FF8A80; }
 
   #area-cadastro .form-section > p.legenda-req {
@@ -722,7 +722,7 @@
   /* duas colunas; a tela de entrada cabe na viewport sem rolagem */
   .triagem-layout {
     display: grid;
-    grid-template-columns: minmax(260px, 330px) 1fr;
+    grid-template-columns: minmax(260px, clamp(330px, 24%, 480px)) 1fr;
     gap: 18px;
     align-items: start;
   }
@@ -995,9 +995,10 @@
   @media print {
     header, .abas-vert, .nav-buttons, .aviso-lgpd, #tela-triagem,
     .btn-add-linha, .btn-del-linha, #tela-confirmacao .nav-buttons,
-    #msg-assinatura, button[onclick*="limpar"], button[onclick*="salvar"],
+    button[onclick*="limpar"], button[onclick*="salvar"],
     button[onclick*="replicar"] { display: none !important; }
     body { background: white; }
+    body { zoom: 1 !important; }
     .main-wrap { max-width: 100%; margin: 0; padding: 0; }
     .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; margin-bottom: 12px; }
     .form-section { display: block !important; }
@@ -1005,8 +1006,6 @@
     .layout-abas { display: block; }
     #tela-confirmacao { display: block !important; }
     .protocolo-card { background: #004D40 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    #canvas-assinatura, #canvas-assinatura-prof { border: 1px solid #333 !important; background: white !important; }
-    #canvas-placeholder { display: none !important; }
   }
 
   /* ── CANVAS ASSINATURA ─────────────────────────────────────── */
@@ -1074,13 +1073,57 @@
   .ch-grid span { font-size: 11px; font-weight: 600; color: var(--cinza-texto); }
   #area-cadastro .ch-grid span { color: rgba(255,255,255,.85); }
   .ch-grid input { text-align: center; font-size: 17px; font-weight: 800; letter-spacing: .5px; }
-  #canvas-assinatura, #canvas-assinatura-prof { display: block; width: 100%; height: 130px; }
-  @media (max-width: 640px) { #canvas-assinatura, #canvas-assinatura-prof { height: 100px; } }
 
   /* ── 11 ABAS ─────────────────────────────────────────────────── */
   .progress-steps { min-width: 900px; }
   .step-tab { font-size: 10px; padding: 8px 4px; }
   .step-num { width: 20px; height: 20px; font-size: 9px; }
+
+
+  /* ═══ RESPONSIVIDADE (no fim da folha para prevalecer) ═══ */
+  /* o cabeçalho acompanha a largura útil do conteúdo */
+  .header-top { max-width: 900px; margin-inline: auto; }
+  @media (min-width: 1100px) { .header-top { max-width: 1040px; } }
+  @media (min-width: 1300px) { .header-top { max-width: min(1260px, 95%); } }
+  @media (min-width: 1600px) { .header-top { max-width: min(1520px, 94%); } }
+  @media (min-width: 1900px) { .header-top { max-width: min(1780px, 93%); } }
+  /* ── APROVEITAMENTO DE TELA ───────────────────────────────────
+     A área útil cresce por faixas e, a partir de telas muito largas,
+     toda a interface é ampliada para não ficar pequena em monitores
+     grandes (2K, 4K e ultrawide).                                   */
+  @media (min-width: 1100px) { .main-wrap { max-width: 1040px; } }
+  @media (min-width: 1300px) {
+    .main-wrap { max-width: min(1260px, 95%); }
+    .abas-vert { flex: 0 0 200px; width: 200px; }
+  }
+  @media (min-width: 1600px) {
+    .main-wrap { max-width: min(1520px, 94%); }
+    .abas-vert { flex: 0 0 216px; width: 216px; }
+    .layout-abas { gap: 26px; }
+  }
+  @media (min-width: 1900px) {
+    .main-wrap { max-width: min(1780px, 93%); }
+    .abas-vert { flex: 0 0 232px; width: 232px; }
+  }
+
+  /* Ampliação proporcional em monitores muito grandes.
+     O divisor de 100vh acompanha o fator para a tela de entrada
+     continuar cabendo sem rolagem.                                  */
+  @media (min-width: 2300px) {
+    body { zoom: 1.2; min-height: calc(100vh / 1.2); }
+    #tela-triagem { min-height: calc(100vh / 1.2 - 115px); }
+    .abas-vert { max-height: calc(100vh / 1.2 - 120px); overflow-y: auto; }
+  }
+  @media (min-width: 2900px) {
+    body { zoom: 1.45; min-height: calc(100vh / 1.45); }
+    #tela-triagem { min-height: calc(100vh / 1.45 - 115px); }
+    .abas-vert { max-height: calc(100vh / 1.45 - 120px); }
+  }
+  @media (min-width: 3400px) {
+    body { zoom: 1.7; min-height: calc(100vh / 1.7); }
+    #tela-triagem { min-height: calc(100vh / 1.7 - 115px); }
+    .abas-vert { max-height: calc(100vh / 1.7 - 120px); }
+  }
 
 </style>
 </head>
@@ -1590,13 +1633,14 @@
 
     <!-- ── ASSINATURA E CARIMBO DIGITAL ───────────────────── -->
     <div class="card">
-      <div class="card-title">✍️ Assinatura e Carimbo do Diretor da Unidade</div>
+      <div class="card-title">ASSINATURA E CARIMBO DO DIRETOR DA UNIDADE</div>
       <div class="alerta alerta-info" style="margin-bottom:16px">
         <span>ℹ️</span>
-        <span>A assinatura é a do profissional informado no campo <strong>2.24 — Diretor Clínico
-        ou Gerente / Administrador</strong>. Ela será aplicada no campo
-        <em>Assinatura e Carimbo do Diretor da Unidade</em> de <strong>todas as fichas</strong>,
-        com a data ao lado.</span>
+        <span>Quem assina é o profissional informado no campo <strong>2.24 — Diretor Clínico
+        ou Gerente / Administrador</strong>. A <strong>data</strong> informada aqui sai impressa
+        ao lado do campo <em>Assinatura e Carimbo do Diretor da Unidade</em> em
+        <strong>todas as fichas</strong>; a assinatura em si é feita no
+        <strong>assinador gov.br</strong>, pelo botão “Assinar no gov.br”.</span>
       </div>
 
       <div class="grid grid-2 grid-align" style="margin-bottom:16px">
@@ -1608,26 +1652,6 @@
           <label>Data da Assinatura <span class="req">*</span></label>
           <input type="date" id="data_assinatura">
         </div>
-      </div>
-
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <label style="font-size:12px;font-weight:600">Assinatura <span class="req">*</span></label>
-        <div style="position:relative;border:2px dashed var(--cinza-borda);border-radius:8px;background:#FAFAFA;overflow:hidden">
-          <canvas id="canvas-assinatura"
-            style="display:block;width:100%;height:130px;cursor:crosshair;touch-action:none"
-            width="860" height="130">
-          </canvas>
-          <span id="canvas-placeholder" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:13px;color:#B0BEC5;pointer-events:none;white-space:nowrap">
-            ✍️ Assine aqui (mouse ou toque)
-          </span>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:4px">
-          <button type="button" onclick="limparAssinatura()" class="btn btn-secondary" style="padding:7px 14px;font-size:12.5px;">
-            🗑 Limpar
-          </button>
-          <span id="msg-assinatura" style="font-size:12px;align-self:center;display:none">✅ Assinatura registrada</span>
-        </div>
-        <span class="hint">A assinatura entra automaticamente em cada PDF ao clicar no botão da ficha.</span>
       </div>
     </div>
 
@@ -3628,8 +3652,9 @@
       <div class="alerta alerta-info" style="margin-bottom:16px">
         <span>&#8505;</span>
         <span>As fichas 20 e 21 são assinadas <strong>duas vezes</strong>: pelo
-        <em>Diretor da Unidade</em> (assinatura da Ficha 01) e pelo <em>próprio profissional</em>, aqui.
-        Cada profissional tem a sua própria assinatura.</span>
+        <em>Diretor da Unidade</em> e pelo <em>próprio profissional</em>. A data informada aqui sai
+        impressa ao lado do campo de assinatura do profissional; as assinaturas são feitas no
+        <strong>assinador gov.br</strong>.</span>
       </div>
       <div class="grid grid-2 grid-align" style="margin-bottom:16px">
         <div class="campo">
@@ -3640,23 +3665,7 @@
           <label>Data da Assinatura</label>
           <input type="date" id="data_assinatura_prof">
         </div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <label style="font-size:12px;font-weight:600">Assinatura do Profissional</label>
-        <div style="position:relative;border:2px dashed var(--cinza-borda);border-radius:8px;background:#FAFAFA;overflow:hidden">
-          <canvas id="canvas-assinatura-prof"
-            style="display:block;width:100%;height:130px;cursor:crosshair;touch-action:none"
-            width="860" height="130"></canvas>
-          <span id="canvas-placeholder-prof" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:13px;color:#B0BEC5;pointer-events:none;white-space:nowrap">
-            &#9997; Assine aqui (mouse ou toque)
-          </span>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:4px">
-          <button type="button" onclick="limparAssinaturaProf()" class="btn btn-secondary" style="padding:7px 14px;font-size:12.5px">&#128465; Limpar</button>
-        </div>
-        <span class="hint">A assinatura entra nas fichas 20 e 21 deste profissional ao clicar no botão da ficha.</span>
-      </div>
-    </div>
+      </div>    </div>
 
     <div class="card">
       <div class="card-title">PROFISSIONAIS DO ESTABELECIMENTO</div>
@@ -4228,7 +4237,7 @@ function _profCampos() {
 }
 
 function _profColetar() {
-  const o = { campos: {}, radios: {}, data: '', assin: null };
+  const o = { campos: {}, radios: {}, data: '' };
   _profCampos().forEach(e => { o.campos[e.id] = e.value; });
   _PROF_RADIOS.forEach(nm => {
     const r = document.querySelector(`input[name="${nm}"]:checked`);
@@ -4236,8 +4245,6 @@ function _profColetar() {
   });
   const d = document.getElementById('data_assinatura_prof');
   o.data = d ? d.value : '';
-  const c = document.getElementById('canvas-assinatura-prof');
-  o.assin = (c && _temTraco(c)) ? c.toDataURL('image/png') : null;
   return o;
 }
 
@@ -4250,17 +4257,6 @@ function _profAplicar(o) {
   });
   const d = document.getElementById('data_assinatura_prof');
   if (d) d.value = (o.data || '');
-  const c = document.getElementById('canvas-assinatura-prof');
-  if (c) {
-    const ctx = c.getContext('2d');
-    ctx.clearRect(0, 0, c.width, c.height);
-    const ph = document.getElementById('canvas-placeholder-prof');
-    if (o.assin) {
-      const img = new Image();
-      img.onload = () => { ctx.drawImage(img, 0, 0); if (ph) ph.style.display = 'none'; };
-      img.src = o.assin;
-    } else if (ph) ph.style.display = '';
-  }
   syncIdent();
 }
 
@@ -4288,7 +4284,7 @@ function selecionarProfissional(i) {
 
 function novoProfissional() {
   PROFISSIONAIS[profAtual] = _profColetar();
-  PROFISSIONAIS.push({ campos: {}, radios: {}, data: '', assin: null });
+  PROFISSIONAIS.push({ campos: {}, radios: {}, data: '' });
   profAtual = PROFISSIONAIS.length - 1;
   _profAplicar(PROFISSIONAIS[profAtual]);
   renderProfissionais();
@@ -4306,7 +4302,7 @@ function removerProfissional() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  PROFISSIONAIS = [{ campos: {}, radios: {}, data: '', assin: null }];
+  PROFISSIONAIS = [{ campos: {}, radios: {}, data: '' }];
   renderProfissionais();
   const nm = document.getElementById('prof_nome');
   if (nm) nm.addEventListener('input', () => {
@@ -4317,81 +4313,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-// ═══════════════════════════════════════════════════════════════
-// ASSINATURA DO PROFISSIONAL (canvas próprio da Ficha 20)
-// ═══════════════════════════════════════════════════════════════
-function _temTraco(c) {
-  try {
-    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-    for (let i = 3; i < d.length; i += 4) if (d[i] > 24) return true;
-  } catch (_) {}
-  return false;
-}
-
-(function () {
-  let canvas = null, ctx = null, desenhando = false;
-  function init() {
-    canvas = document.getElementById('canvas-assinatura-prof');
-    if (!canvas || canvas.dataset.pronto) return;
-    canvas.dataset.pronto = '1';
-    ctx = canvas.getContext('2d');
-    ctx.strokeStyle = '#0D1B4C'; ctx.lineWidth = 2.2;
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    const ponto = e => {
-      const r = canvas.getBoundingClientRect();
-      const t = e.touches ? e.touches[0] : e;
-      return { x: (t.clientX - r.left) * (canvas.width / r.width),
-               y: (t.clientY - r.top) * (canvas.height / r.height) };
-    };
-    const iniciar = e => {
-      e.preventDefault(); desenhando = true;
-      const p = ponto(e); ctx.beginPath(); ctx.moveTo(p.x, p.y);
-      const ph = document.getElementById('canvas-placeholder-prof');
-      if (ph) ph.style.display = 'none';
-    };
-    const mover = e => { if (!desenhando) return; e.preventDefault(); const p = ponto(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
-    const parar = e => { e.preventDefault(); desenhando = false; ctx.beginPath(); };
-    ['mousedown', 'touchstart'].forEach(ev => canvas.addEventListener(ev, iniciar, { passive: false }));
-    ['mousemove', 'touchmove'].forEach(ev => canvas.addEventListener(ev, mover, { passive: false }));
-    ['mouseup', 'mouseleave', 'touchend'].forEach(ev => canvas.addEventListener(ev, parar, { passive: false }));
-  }
-  document.addEventListener('DOMContentLoaded', init);
-  document.addEventListener('click', () => { if (!canvas) setTimeout(init, 100); });
-})();
-
-function limparAssinaturaProf() {
-  const c = document.getElementById('canvas-assinatura-prof');
-  if (!c) return;
-  c.getContext('2d').clearRect(0, 0, c.width, c.height);
-  const ph = document.getElementById('canvas-placeholder-prof');
-  if (ph) ph.style.display = '';
-}
-
-// Recorta o traço de um canvas qualquer
-function _recortarCanvas(c) {
-  if (!c) return null;
-  const ctx = c.getContext('2d');
-  const d = ctx.getImageData(0, 0, c.width, c.height).data;
-  let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
-  for (let y = 0; y < c.height; y++) {
-    for (let x = 0; x < c.width; x++) {
-      if (d[(y * c.width + x) * 4 + 3] > 24) {
-        if (x < x0) x0 = x; if (x > x1) x1 = x;
-        if (y < y0) y0 = y; if (y > y1) y1 = y;
-      }
-    }
-  }
-  if (x1 < 0) return null;
-  const m = 6;
-  x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m);
-  x1 = Math.min(c.width - 1, x1 + m); y1 = Math.min(c.height - 1, y1 + m);
-  const w = x1 - x0 + 1, hh = y1 - y0 + 1;
-  const rec = document.createElement('canvas');
-  rec.width = w; rec.height = hh;
-  rec.getContext('2d').drawImage(c, x0, y0, w, hh, 0, 0, w, hh);
-  return { dataURL: rec.toDataURL('image/png'), w, h: hh };
-}
-function _assinaturaProfPNG() { return _recortarCanvas(document.getElementById('canvas-assinatura-prof')); }
 
 const BAIRROS_MANAUS = ["ADRIANÓPOLIS","ALEIXO","ALVORADA","ARMANDO MENDES","BETÂNIA","CACHOEIRINHA","CENTRO","CHAPADA","CIDADE DE DEUS","CIDADE NOVA","COLÔNIA ANTÔNIO ALEIXO","COLÔNIA OLIVEIRA MACHADO","COLÔNIA SANTO ANTÔNIO","COLÔNIA TERRA NOVA","COMPENSA","COROADO","CRESPO","DA PAZ","DISTRITO INDUSTRIAL I","DISTRITO INDUSTRIAL II","DOM PEDRO I","EDUCANDOS","FLORES","GILBERTO MESTRINHO","GLÓRIA","JAPIIM","JORGE TEIXEIRA","LAGO AZUL","LÍRIO DO VALE","MAUAZINHO","MONTE DAS OLIVEIRAS","MORRO DA LIBERDADE","NOSSA SENHORA APARECIDA","NOSSA SENHORA DAS GRAÇAS","NOVA CIDADE","NOVA ESPERANÇA","NOVO ALEIXO","NOVO ISRAEL","PARQUE 10 DE NOVEMBRO","PETRÓPOLIS","PLANALTO","PONTA NEGRA","PRAÇA 14 DE JANEIRO","PRESIDENTE VARGAS","PURAQUEQUARA","RAIZ","REDENÇÃO","SANTA ETELVINA","SANTA LUZIA","SANTO AGOSTINHO","SANTO ANTÔNIO","SÃO FRANCISCO","SÃO GERALDO","SÃO JORGE","SÃO JOSÉ OPERÁRIO","SÃO LÁZARO","SÃO RAIMUNDO","TANCREDO NEVES","TARUMÃ","TARUMÃ-AÇÚ","VILA BURITI","VILA DA PRATA","ZUMBI DOS PALMARES"];
 const ORGAOS_EMISSORES = [["10","SSP"],["40","Organismos Militares"],["41","Comando da Aeronáutica"],["42","Comando do Exército"],["43","Comando da Marinha"],["44","Polícia Federal"],["60","Carteira de Identidade Classista"],["61","Conselho Regional de Administração"],["62","Conselho Regional de Assistente Social"],["63","Conselho Regional de Biblioteconomia"],["64","Conselho Regional de Contabilidade"],["65","Conselho Regional de Corretores de Imóveis"],["66","Conselho Regional de Enfermagem"],["67","Conselho Regional de Engenharia, Arquitetura e Agronomia"],["68","Conselho Regional de Estatística"],["69","Conselho Regional de Farmácia"],["70","Conselho Regional de Fisioterapia e Terapia Ocupacional"],["71","Conselho Regional de Medicina"],["72","Conselho Regional de Medicina Veterinária"],["73","Ordem dos Músicos do Brasil"],["74","Conselho Regional de Nutrição"],["75","Conselho Regional de Odontologia"],["76","Conselho Regional de Profissionais de Relações Públicas"],["77","Conselho Regional de Psicologia"],["78","Conselho Regional de Química"],["79","Conselho Regional de Representantes Comerciais"],["80","Ordem dos Advogados do Brasil"],["81","Outros Emissores"],["82","Documento Estrangeiro"]];
@@ -4687,7 +4608,8 @@ function assinarGovBr() {
     '   documentação comprobatória exigida.\n\n' +
     'A validade é a da assinatura eletrônica avançada (Lei 14.063/2020 e Decreto 10.543/2020). ' +
     'Para conferir um documento assinado, use validar.iti.gov.br.\n\n' +
-    'A assinatura desenhada no sistema continua valendo como registro visual para a via impressa.';
+    'A ficha é gerada sem assinatura manuscrita: apenas a data sai impressa ao lado do campo ' +
+    'de assinatura, que é preenchido pela assinatura eletrônica.';
   if (!confirm(txt)) return;
   window.open('https://assinador.iti.br/', '_blank', 'noopener');
 }
@@ -4699,108 +4621,6 @@ function replicarRazaoSocial() {
   document.getElementById('nome_fantasia').value = rs;
   syncIdent();
 }
-
-// ═══════════════════════════════════════════════════════════════
-// ASSINATURA DIGITAL — canvas
-// ═══════════════════════════════════════════════════════════════
-(function() {
-  let canvas, ctx, desenhando = false, temTraco = false;
-
-  function initCanvas() {
-    canvas = document.getElementById('canvas-assinatura');
-    if (!canvas) return;
-    ctx = canvas.getContext('2d');
-    ctx.strokeStyle = '#1A237E';
-    ctx.lineWidth = 2.2;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    function getPonto(e) {
-      const r = canvas.getBoundingClientRect();
-      const scaleX = canvas.width  / r.width;
-      const scaleY = canvas.height / r.height;
-      if (e.touches) {
-        return {
-          x: (e.touches[0].clientX - r.left) * scaleX,
-          y: (e.touches[0].clientY - r.top)  * scaleY
-        };
-      }
-      return {
-        x: (e.clientX - r.left) * scaleX,
-        y: (e.clientY - r.top)  * scaleY
-      };
-    }
-
-    function iniciar(e) {
-      e.preventDefault();
-      desenhando = true;
-      const p = getPonto(e);
-      ctx.beginPath();
-      ctx.moveTo(p.x, p.y);
-      document.getElementById('canvas-placeholder').style.display = 'none';
-      document.getElementById('msg-assinatura').style.display = 'none';
-    }
-    function desenhar(e) {
-      if (!desenhando) return;
-      e.preventDefault();
-      const p = getPonto(e);
-      ctx.lineTo(p.x, p.y);
-      ctx.stroke();
-      temTraco = true;
-    }
-    function parar(e) { e.preventDefault(); desenhando = false; ctx.beginPath(); }
-
-    canvas.addEventListener('mousedown',  iniciar,  { passive: false });
-    canvas.addEventListener('mousemove',  desenhar, { passive: false });
-    canvas.addEventListener('mouseup',    parar,    { passive: false });
-    canvas.addEventListener('mouseleave', parar,    { passive: false });
-    canvas.addEventListener('touchstart', iniciar,  { passive: false });
-    canvas.addEventListener('touchmove',  desenhar, { passive: false });
-    canvas.addEventListener('touchend',   parar,    { passive: false });
-  }
-
-  document.addEventListener('DOMContentLoaded', initCanvas);
-  // re-init quando a ficha 0 ficar visível
-  document.addEventListener('click', function(e) {
-    if (!canvas) setTimeout(initCanvas, 100);
-  });
-})();
-
-function limparAssinatura() {
-  const canvas = document.getElementById('canvas-assinatura');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  document.getElementById('canvas-placeholder').style.display = '';
-  document.getElementById('msg-assinatura').style.display = 'none';
-}
-
-// Recorta o traço do canvas e devolve PNG + proporção; null se não houver assinatura
-function _assinaturaPNG() {
-  const c = document.getElementById('canvas-assinatura');
-  if (!c) return null;
-  const ctx = c.getContext('2d');
-  const d = ctx.getImageData(0, 0, c.width, c.height).data;
-  let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
-  for (let y = 0; y < c.height; y++) {
-    for (let x = 0; x < c.width; x++) {
-      if (d[(y * c.width + x) * 4 + 3] > 24) {
-        if (x < x0) x0 = x; if (x > x1) x1 = x;
-        if (y < y0) y0 = y; if (y > y1) y1 = y;
-      }
-    }
-  }
-  if (x1 < 0) return null;                       // canvas em branco
-  const m = 6;                                    // respiro ao redor do traço
-  x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m);
-  x1 = Math.min(c.width - 1, x1 + m); y1 = Math.min(c.height - 1, y1 + m);
-  const w = x1 - x0 + 1, hh = y1 - y0 + 1;
-  const rec = document.createElement('canvas');
-  rec.width = w; rec.height = hh;
-  rec.getContext('2d').drawImage(c, x0, y0, w, hh, 0, 0, w, hh);
-  return { dataURL: rec.toDataURL('image/png'), w, h: hh };
-}
-
 
 // ═══════════════════════════════════════════════════════════════
 // MÁSCARAS
@@ -5567,8 +5387,8 @@ async function _abrirFicha(n) {
   }
   function chk(chave) { const p = M.chk[chave]; if (p) marcar(p[0], p[1]); }
 
-  // ── Assinatura do Diretor da Unidade (campo 2.24) e data, em todas as fichas ──
-  async function carimbarAssinatura() {
+  // ── Data da assinatura do Diretor da Unidade, em todas as fichas ──
+  async function carimbarData() {
     const A = ASSINATURA_FCES[n];
     if (!A) return;
     const dt = v('data_assinatura');
@@ -5577,19 +5397,6 @@ async function _abrirFicha(n) {
       const w = font.widthOfTextAtSize(txt, S);
       put(txt, A.data[0] - w / 2, A.data[1], S, font, AZUL);
     }
-    const ass = _assinaturaPNG();
-    if (!ass) return;
-    const png = await pdfDoc.embedPng(ass.dataURL);
-    const [cx, cy, cw, ch] = A.assin;         // caixa da assinatura
-    // A célula é baixa; a assinatura é dimensionada pela largura e pode
-    // transbordar um pouco na vertical, como numa assinatura sobre a linha.
-    const maxW = cw - 10;
-    const maxH = ch * 2.0;
-    const esc = Math.min(maxW / ass.w, maxH / ass.h);
-    const lw = ass.w * esc, lh = ass.h * esc;
-    const px = cx + (cw - lw) / 2, py = cy + (ch - lh) / 2;
-    if (ROT) page.drawImage(png, { x: M.w0 - py, y: px, width: lw, height: lh, rotate: degrees(90) });
-    else     page.drawImage(png, { x: px, y: py, width: lw, height: lh });
   }
 
   // cabeçalho comum a todas as fichas
@@ -5598,30 +5405,21 @@ async function _abrirFicha(n) {
   campo('cnes_existente');
   campo('nome_fantasia', v('nome_fantasia') || v('razao_social'));
 
-  // ── Assinatura do próprio profissional (fichas 20 e 21) ──
-  async function carimbarAssinaturaProf() {
+  // ── Data da assinatura do próprio profissional (fichas 20 e 21) ──
+  async function carimbarDataProf() {
     const A = ASSINATURA_FCES[n];
-    if (!A || !A.assin_prof) return;
+    if (!A || !A.data_prof) return;
     const dt = v('data_assinatura_prof');
     if (A.data_prof && dt) {
       const txt = dt.split('-').reverse().join('/');
       const w = font.widthOfTextAtSize(txt, S);
       put(txt, A.data_prof[0] - w / 2, A.data_prof[1], S, font, AZUL);
     }
-    const ass = _assinaturaProfPNG();
-    if (!ass) return;
-    const png = await pdfDoc.embedPng(ass.dataURL);
-    const [cx, cy, cw, ch] = A.assin_prof;
-    const esc = Math.min((cw - 10) / ass.w, (ch * 2.0) / ass.h);
-    const lw = ass.w * esc, lh = ass.h * esc;
-    const px = cx + (cw - lw) / 2, py = cy + (ch - lh) / 2;
-    if (ROT) page.drawImage(png, { x: M.w0 - py, y: px, width: lw, height: lh, rotate: degrees(90) });
-    else     page.drawImage(png, { x: px, y: py, width: lw, height: lh });
   }
 
   return { pdfDoc, page, M, S, SX, font, fontB, AZUL, PRETO,
            v, rd, ck, sel, data, free, comb, escrever, campo, marcar, chk,
-           carimbarAssinatura, carimbarAssinaturaProf };
+           carimbarData, carimbarDataProf };
 }
 
 async function _salvarFicha(pdfDoc, n) {
@@ -5644,7 +5442,6 @@ async function gerarTodosProfissionais() {
     const volta = profAtual;
     for (let i = 0; i < PROFISSIONAIS.length; i++) {
       profAtual = i; _profAplicar(PROFISSIONAIS[i]);
-      await new Promise(r => setTimeout(r, 260));   // espera a assinatura ser redesenhada
       await gerarFicha('20', null);
       await gerarFicha('21', null);
     }
@@ -5663,8 +5460,8 @@ async function gerarFicha(n, btnId) {
     const ctx = await _abrirFicha(n);
     const fn = PREENCHER[n];
     if (fn) fn(ctx);
-    await ctx.carimbarAssinatura();
-    if (n === '20' || n === '21') await ctx.carimbarAssinaturaProf();
+    await ctx.carimbarData();
+    if (n === '20' || n === '21') await ctx.carimbarDataProf();
     await _salvarFicha(ctx.pdfDoc, n);
   } catch (e) {
     console.error(e);
